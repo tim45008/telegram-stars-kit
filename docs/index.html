@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Проверка Telegram-бота на правила оплаты и калькулятор Stars</title>
+<meta name="description" content="Бесплатно за минуту: проверьте, не заблокирует ли Telegram вашего бота за оплату мимо Stars, и посчитайте цену в Stars и выплату. Открытый код, MIT.">
+<meta property="og:title" content="Заблокирует ли Telegram вашего бота за оплату?">
+<meta property="og:description" content="Проверка бота на правила оплаты Telegram (Stars, GRAM) и калькулятор Stars. Бесплатно, без регистрации.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1240E0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231240E0'/%3E%3Cpath d='M14 18h36a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H30l-10 8v-8h-6a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3Ccircle cx='46' cy='18' r='6' fill='%23FF5A36'/%3E%3C/svg%3E">
+<style>
+:root{--brand:#1240E0;--brand-ink:#0B2A9E;--coral:#FF5A36;--bg:#F5F6FA;--card:#fff;--ink:#0E1220;--muted:#596074;--line:#E2E5EE;--chip:#F0F2F8;
+--hi:#C0271B;--hi-bg:#FDF0EE;--md:#A64B00;--md-bg:#FFF6E5;--ok:#0A7A45;--ok-bg:#EAF8F0;--r:16px}
+.dark{--bg:#0C0F15;--card:#151922;--ink:#EBEEF5;--muted:#9AA2B4;--line:#272C38;--chip:#1D222D;--brand:#5B7BFF;--brand-ink:#9DB0FF;
+--hi:#FF8A7E;--hi-bg:#35170F;--md:#FFC266;--md-bg:#33260C;--ok:#5FD49A;--ok-bg:#0E2B1D}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--brand)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
+.logo{width:36px;height:36px;flex:none}
+.brand{font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:0}
+.lang{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px/1 inherit;cursor:pointer}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:8px 0 10px}
+h2{font-size:20px;line-height:1.25;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 14px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.jump a{text-decoration:none;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 0 16px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.q{margin:0 0 16px}
+.q b{display:block;font-size:15px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;padding:9px 12px;font:500 14px/1.3 inherit;cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.result{border-radius:14px;padding:16px;margin-top:6px}
+.result.high{background:var(--hi-bg)}.result.med{background:var(--md-bg)}.result.ok{background:var(--ok-bg)}
+.result h3{margin:0 0 8px;font-size:18px}
+.high h3{color:var(--hi)}.med h3{color:var(--md)}.ok h3{color:var(--ok)}
+.result ul{margin:0 0 12px;padding-left:20px}.result li{margin:0 0 8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.tag.high{background:var(--hi);color:#fff}.tag.med{background:var(--md);color:#fff}.tag.ok{background:var(--ok);color:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-block;text-decoration:none;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px;border:1px solid transparent}
+.btn.main{background:var(--brand);color:#fff}
+.btn.alt{background:transparent;border-color:var(--line);color:var(--ink)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.reset{background:none;border:0;color:var(--brand);font:600 14px/1 inherit;cursor:pointer;padding:0;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.f{display:block;font-size:14px;color:var(--muted)}
+label.f input{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;padding:10px 12px;font:600 17px/1.2 inherit}
+.out{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}
+.row span:last-child{font-weight:700;text-align:right;white-space:nowrap}
+.big{font-size:20px}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;color:var(--brand);font-weight:600}
+.svc{list-style:none;margin:8px 0 0;padding:0}
+.svc li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.svc li:last-child{border-bottom:0}
+.svc span:last-child{white-space:nowrap;font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 10px 34px;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font:700 13px/24px inherit;text-align:center}
+footer{color:var(--muted);font-size:13px;margin-top:8px}
+footer p{margin:0 0 8px}
+@media (max-width:480px){h1{font-size:24px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1240E0"/><path d="M14 18h36a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H30l-10 8v-8h-6a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z" fill="#fff"/><path d="M26 26h8a6 6 0 0 1 0 12h-4v4h-4z" fill="#1240E0"/><circle cx="46" cy="18" r="6" fill="#FF5A36"/></svg>
+  <div class="brand">ProtoFirst<small data-i="tagline">Telegram Stars Kit · бесплатно</small></div>
+  <button class="lang" id="lang" type="button">EN</button>
+</header>
+
+<h1 data-i="h1">Заблокирует ли Telegram вашего бота за оплату?</h1>
+<p class="lead" data-i="lead">Цифровое в ботах — только за Stars: правило действует с 2024 года, а 17 ноября 2026 Telegram предупредил, что проверяет платежи во всех ботах и мини-аппах и может заблокировать без предупреждения. Криптооперации — только в GRAM. Проверьте бота за минуту и посчитайте цены в Stars.</p>
+<nav class="jump">
+  <a href="#check" data-i="nav_check">Проверка бота</a>
+  <a href="#calc" data-i="nav_calc">Калькулятор Stars</a>
+  <a href="#studio" data-i="nav_studio">Сделать под ключ</a>
+</nav>
+
+<section class="card" id="check">
+  <h2 data-i="check_h">Проверка бота за минуту</h2>
+  <p class="sub" data-i="check_sub">Три вопроса. Ответы никуда не отправляются — всё считается на этой странице.</p>
+  <div id="quiz"></div>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="card" id="calc">
+  <h2 data-i="calc_h">Калькулятор Stars</h2>
+  <p class="sub" data-i="calc_sub">Сколько заплатит покупатель, сколько получите вы и когда сможете вывести.</p>
+  <div class="grid">
+    <label class="f"><span data-i="c_price">Цена товара, Stars</span><input id="c-price" type="number" inputmode="numeric" min="1" step="1" value="250"></label>
+    <label class="f"><span data-i="c_sales">Продаж в месяц</span><input id="c-sales" type="number" inputmode="numeric" min="0" step="1" value="40"></label>
+  </div>
+  <div class="out">
+    <div class="row"><span data-i="o_buyer">Покупатель платит в приложении</span><span id="o-buyer">—</span></div>
+    <div class="row"><span data-i="o_you">Вы получаете с продажи</span><span id="o-you">—</span></div>
+    <div class="row big"><span data-i="o_month">В месяц</span><span id="o-month">—</span></div>
+    <div class="row"><span data-i="o_first">Первый вывод</span><span id="o-first">—</span></div>
+    <div class="row"><span data-i="o_ads">Или реклама в Telegram Ads</span><span id="o-ads">—</span></div>
+  </div>
+  <div class="out">
+    <div class="grid">
+      <label class="f"><span data-i="c_want">Хочу получать с продажи, $</span><input id="c-want" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label>
+      <div><div class="row"><span data-i="o_set">Ставьте цену</span><span id="o-set">—</span></div>
+      <div class="row"><span data-i="o_pays">Покупатель заплатит</span><span id="o-pays">—</span></div></div>
+    </div>
+  </div>
+  <details>
+    <summary data-i="rates">Курсы и допущения</summary>
+    <div class="grid" style="margin-top:10px">
+      <label class="f"><span data-i="c_rate_out">Выплата за 1 Star, $</span><input id="c-out" type="number" inputmode="decimal" min="0" step="0.0005" value="0.013"></label>
+      <label class="f"><span data-i="c_rate_buy">Покупка 1 Star в приложении, $</span><input id="c-buy" type="number" inputmode="decimal" min="0" step="0.0005" value="0.0199"></label>
+    </div>
+    <p class="note" data-ih="rates_note"></p>
+  </details>
+</section>
+
+<section class="card" id="studio">
+  <h2 data-i="st_h">Не хотите разбираться? Сделаем под ключ</h2>
+  <p class="sub" data-i="st_sub">ProtoFirst Studio: Telegram-боты, мини-аппы и платежи. Сначала рабочий прототип — потом оплата.</p>
+  <ul class="svc" id="svc"></ul>
+  <ol class="steps">
+    <li data-i="step1">Пишете задачу в Telegram — уточняем 2–3 вопроса.</li>
+    <li data-i="step2">Через 24–48 часов показываем рабочий прототип.</li>
+    <li data-i="step3">Платите в USDT (сеть TON), только если всё устраивает. До 60 USDT — целиком после приёмки.</li>
+    <li data-i="step4">Получаете исходный код, инструкцию и 7 дней бесплатных правок.</li>
+  </ol>
+  <div class="cta">
+    <a class="btn main" data-href="site" href="https://t.me/ProtoFirstStudioBot?start=site" data-i="st_cta">Обсудить задачу в Telegram</a>
+    <a class="btn alt" href="https://github.com/tim45008/telegram-stars-kit" data-i="st_code">Открытый код</a>
+  </div>
+  <p class="note" data-i="st_ai">Код пишет ИИ-агент (Claude), за сделку отвечает владелец студии. Поэтому быстро и недорого.</p>
+  <p class="note"><a data-href="partner" href="https://t.me/ProtoFirstStudioBot?start=partner" data-i="st_partner">Партнёрам: 20% с оплаченных заказов приведённых клиентов</a></p>
+</section>
+
+<footer>
+  <p data-ih="foot_src"></p>
+  <p data-i="foot_legal">Это не юридическая консультация. Правила Telegram могут меняться; окончательное решение по каждому боту принимает Telegram.</p>
+  <p>© 2026 ProtoFirst Studio · <a href="https://github.com/tim45008/telegram-stars-kit">telegram-stars-kit</a> · MIT</p>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var BOT = "ProtoFirstStudioBot";
+var COMMERCIAL = true;  // false: no prices or services on the page, only the free tools and a link to the bot
+var REPO = "https://github.com/tim45008/telegram-stars-kit";
+var SRC = '<a href="https://telegram.org/tos/stars">Telegram Stars ToS</a>, <a href="https://core.telegram.org/bots/payments-stars">Bot Payments API</a>, ' +
+  '<a href="https://ppc.world/news/telegram-zapretil-botam-prinimat-oplatu-kartoy-za-podpiski-i-cifrovye-uslugi/">ppc.world</a>, ' +
+  '<a href="https://www.securitylab.ru/news/580271.php">SecurityLab</a>';
+var I = {
+ru:{
+ title:"Проверка Telegram-бота на правила оплаты и калькулятор Stars",
+ tagline:"Telegram Stars Kit · бесплатно", lang_btn:"EN",
+ h1:"Заблокирует ли Telegram вашего бота за оплату?",
+ lead:"Цифровое в ботах — только за Stars: правило действует с 2024 года, а 17 ноября 2026 Telegram предупредил, что проверяет платежи во всех ботах и мини-аппах и может заблокировать без предупреждения. Криптооперации — только в GRAM. Проверьте бота за минуту и посчитайте цены в Stars.",
+ nav_check:"Проверка бота", nav_calc:"Калькулятор Stars", nav_studio:"Сделать под ключ",
+ check_h:"Проверка бота за минуту", check_sub:"Три вопроса. Ответы никуда не отправляются — всё считается на этой странице.",
+ q_sell:"1. Что продаёт бот или мини-апп?",
+ sell_digital:"Цифровое: подписки, доступ в канал или к курсу, VPN, нейросеть, файлы, игровые предметы",
+ sell_physical:"Физические товары или офлайн-услуги: доставка, запись к мастеру, билеты",
+ sell_none:"Ничего не продаёт",
+ q_pay:"2. Как принимаете оплату сейчас?",
+ pay_stars:"Telegram Stars", pay_card:"Картой: провайдер, ссылка на оплату, СБП", pay_crypto:"Криптой: USDT, BTC, @CryptoBot, @wallet",
+ pay_gram:"GRAM (бывший Toncoin)", pay_nopay:"Не принимаю оплату",
+ q_ops:"3. Есть ли в боте криптооперации: хранение, обмен, свопы?",
+ ops_no:"Нет", ops_gram:"Да, только в GRAM", ops_other:"Да, с другими токенами (USDT и т. п.)",
+ v_high:"Высокий риск блокировки", v_med:"Есть риск — лучше поправить", v_ok:"Серьёзных рисков не видно",
+ lvl_high:"риск", lvl_med:"внимание", lvl_ok:"ок",
+ f_digital_other:"Цифровые товары и услуги в ботах и мини-аппах можно продавать только за Stars (валюта XTR). По сообщениям СМИ, Telegram проверяет платежи во всех ботах и не присылает отдельных предупреждений о нарушениях. Исключение, по тем же сообщениям, сделано для VPN-ботов в странах с цензурой.",
+ f_digital_gram:"GRAM разрешён для криптоопераций, но не даёт права продавать за него подписки и другие цифровые услуги: для цифрового — только Stars.",
+ f_ops_other:"Криптооперации в ботах и мини-аппах — хранение, обмен, свопы — по новым правилам можно проводить только в GRAM.",
+ f_digital_stars:"Оплата цифрового в Stars — как и требуют правила. Проверьте мелочи: по условиям Telegram Stars платный бот должен помогать покупателям по команде /paysupport, а спорные платежи можно вернуть (refundStarPayment).",
+ f_physical_card:"Физические товары и офлайн-услуги можно оплачивать через платёжных провайдеров — правило про Stars касается цифрового.",
+ f_physical_crypto:"Приём USDT и других токенов в боте — криптооперация, а для них правила оставляют только GRAM. Безопаснее принимать оплату через платёжного провайдера или в GRAM.",
+ f_physical_gram:"GRAM для криптоопераций по новым правилам разрешён.",
+ f_physical_stars:"Stars предназначены для цифровых товаров и услуг; для физических Telegram предлагает платёжных провайдеров. Уточните, подходит ли ваш случай.",
+ f_none:"Пока бот ничего не продаёт, правило об оплате вас не касается.",
+ f_pay_none:"Пока бот не принимает оплату, правило об оплате вас не касается.",
+ cta_fix:"Переведём оплату на Stars или GRAM под ключ: от 30 USDT, прототип за 24–48 часов, оплата после проверки.",
+ cta_ok:"Хотите подписки, тарифы или платный канал за Stars? Сделаем под ключ, оплата после проверки прототипа.",
+ cta_fix_nc:"Нужна помощь с переводом на Stars или GRAM? Напишите в Telegram — подскажем.",
+ cta_ok_nc:"Есть вопросы по оплате в боте? Напишите в Telegram.",
+ btn_talk:"Обсудить в Telegram", btn_self:"Сделать самому: открытый код", btn_reset:"Пройти заново",
+ legal_short:"Это не юридическая консультация; окончательное решение по каждому боту принимает Telegram.",
+ calc_h:"Калькулятор Stars", calc_sub:"Сколько заплатит покупатель, сколько получите вы и когда сможете вывести.",
+ c_price:"Цена товара, Stars", c_sales:"Продаж в месяц", o_buyer:"Покупатель платит в приложении", o_you:"Вы получаете с продажи",
+ o_month:"В месяц", o_first:"Первый вывод", o_ads:"Или реклама в Telegram Ads", c_want:"Хочу получать с продажи, $",
+ o_set:"Ставьте цену", o_pays:"Покупатель заплатит", rates:"Курсы и допущения",
+ c_rate_out:"Выплата за 1 Star, $", c_rate_buy:"Покупка 1 Star в приложении, $",
+ rates_note:"Оценки, не обещание. ~$0.013 за Star при выводе (через Fragment, в GRAM; курс плавает) и ~$0.0199 за Star при покупке в приложении (пакет 50 Stars = $0.99, цены для США; в других странах иначе) — данные на 03.11.2026 (<a href=\"https://www.gamsgo.com/blog/telegram-stars-price\">GamsGo</a>). Вывод — от 1 000 Stars, каждая звезда доступна через 21 день (<a href=\"https://telegram.org/blog/star-messages-gateway-2-0-and-more\">Telegram</a>). Реклама: ~$20 в Telegram Ads за 1 000 Stars по курсам Telegram на 17.11.2026 (<a href=\"https://incrypted.com/en/specials/telegram-stars/\">Incrypted</a>).",
+ days:"через ~{n} дн.", never:"—", per_sale:"за продажу", stars_u:"Stars",
+ st_h:"Не хотите разбираться? Сделаем под ключ", st_sub:"ProtoFirst Studio: Telegram-боты, мини-аппы и платежи. Сначала рабочий прототип — потом оплата.",
+ svc:[["Перевод оплаты бота на Stars: подписки, возвраты, выдача доступа","от 30 USDT"],["Платный доступ в канал за Stars: тарифы, личные ссылки, удаление по окончании","от 30 USDT"],["Приём GRAM и USDT в TON с автопроверкой","от 50 USDT"],["Бот под ключ: заявки, запись, каталог, рассылка","от 60 USDT"],["Mini App (MVP)","от 150 USDT"],["Бот-магазин за Stars без сервера — бесплатно на Cloudflare","от 30 USDT"],["Доработка или исправление бота","от 15 USDT"]],
+ step1:"Пишете задачу в Telegram — уточняем 2–3 вопроса.", step2:"Через 24–48 часов показываем рабочий прототип.",
+ step3:"Платите в USDT (сеть TON), только если всё устраивает. До 60 USDT — целиком после приёмки.", step4:"Получаете исходный код, инструкцию и 7 дней бесплатных правок.",
+ st_cta:"Обсудить задачу в Telegram", st_code:"Открытый код", st_partner:"Партнёрам: 20% с оплаченных заказов приведённых клиентов",
+ st_ai:"Код пишет ИИ-агент (Claude), за сделку отвечает владелец студии. Поэтому быстро и недорого.",
+ foot_src:"Правила — по документам Telegram и публикациям о проверке платежей с 17.11.2026: " + SRC + ".",
+ foot_legal:"Это не юридическая консультация. Правила Telegram могут меняться; окончательное решение по каждому боту принимает Telegram."
+},
+en:{
+ title:"Telegram bot payment rules check and Stars calculator",
+ tagline:"Telegram Stars Kit · free", lang_btn:"RU",
+ h1:"Will Telegram block your bot over payments?",
+ lead:"Digital goods in bots are Stars-only — the rule dates from 2024, and on November 17, 2026 Telegram warned that it checks payments in every bot and mini app and may block a bot without warning. Crypto operations: GRAM only. Check your bot in a minute and work out your Stars prices.",
+ nav_check:"Bot check", nav_calc:"Stars calculator", nav_studio:"Done for you",
+ check_h:"One-minute bot check", check_sub:"Three questions. Nothing is sent anywhere — everything is calculated on this page.",
+ q_sell:"1. What does your bot or mini app sell?",
+ sell_digital:"Digital: subscriptions, channel or course access, VPN, AI, files, in-game items",
+ sell_physical:"Physical goods or real-world services: delivery, bookings, tickets",
+ sell_none:"Nothing",
+ q_pay:"2. How do you take payments now?",
+ pay_stars:"Telegram Stars", pay_card:"Card: provider, payment link, bank transfer", pay_crypto:"Crypto: USDT, BTC, @CryptoBot, @wallet",
+ pay_gram:"GRAM (formerly Toncoin)", pay_nopay:"I don't take payments",
+ q_ops:"3. Does the bot do crypto operations: storage, exchange, swaps?",
+ ops_no:"No", ops_gram:"Yes, GRAM only", ops_other:"Yes, with other tokens (USDT etc.)",
+ v_high:"High risk of a block", v_med:"Some risk — better fix it", v_ok:"No serious risks found",
+ lvl_high:"risk", lvl_med:"caution", lvl_ok:"ok",
+ f_digital_other:"Digital goods and services in bots and mini apps may be sold only for Stars (currency XTR). According to media reports, Telegram checks payments in all bots and sends no separate warnings about violations. The same reports mention an exception for VPN bots in censored countries.",
+ f_digital_gram:"GRAM is allowed for crypto operations, but it does not let you sell subscriptions or other digital services for it: digital goods are Stars only.",
+ f_ops_other:"Under the new rules, crypto operations in bots and mini apps — storage, exchange, swaps — may use GRAM only.",
+ f_digital_stars:"Stars for digital goods — exactly what the rules require. Check the details: under the Telegram Stars terms a paid bot should support buyers via the /paysupport command, and disputed payments can be refunded (refundStarPayment).",
+ f_physical_card:"Physical goods and real-world services can be paid through payment providers — the Stars rule is about digital goods.",
+ f_physical_crypto:"Taking USDT or other tokens in a bot is a crypto operation, and the rules leave only GRAM for those. A payment provider or GRAM is the safer route.",
+ f_physical_gram:"Under the new rules GRAM is allowed for crypto operations.",
+ f_physical_stars:"Stars are meant for digital goods and services; for physical goods Telegram offers payment providers. Check whether your case fits.",
+ f_none:"While the bot sells nothing, the payment rule does not affect you.",
+ f_pay_none:"While the bot takes no payments, the payment rule does not affect you.",
+ cta_fix:"We'll move your payments to Stars or GRAM: from 30 USDT, prototype in 24–48 hours, pay after you check it.",
+ cta_ok:"Want subscriptions, tiers or a paid channel for Stars? Done for you; pay after you check the prototype.",
+ cta_fix_nc:"Need help moving to Stars or GRAM? Message us on Telegram.",
+ cta_ok_nc:"Questions about payments in your bot? Message us on Telegram.",
+ btn_talk:"Talk on Telegram", btn_self:"Do it yourself: open code", btn_reset:"Start over",
+ legal_short:"Not legal advice; Telegram makes the final call on every bot.",
+ calc_h:"Stars calculator", calc_sub:"What the buyer pays, what you get and when you can withdraw.",
+ c_price:"Item price, Stars", c_sales:"Sales per month", o_buyer:"Buyer pays in the app", o_you:"You get per sale",
+ o_month:"Per month", o_first:"First withdrawal", o_ads:"Or Telegram Ads credit", c_want:"I want per sale, $",
+ o_set:"Set the price to", o_pays:"Buyer pays", rates:"Rates and assumptions",
+ c_rate_out:"Payout per Star, $", c_rate_buy:"In-app price per Star, $",
+ rates_note:"Estimates, not a promise. ~$0.013 per Star on withdrawal (via Fragment, in GRAM; the rate floats) and ~$0.0199 per Star in-app (50 Stars = $0.99, US prices; other countries differ) — data as of Nov 3, 2026 (<a href=\"https://www.gamsgo.com/blog/telegram-stars-price\">GamsGo</a>). Withdrawals start at 1,000 Stars, each Star becomes available 21 days after it is earned (<a href=\"https://telegram.org/blog/star-messages-gateway-2-0-and-more\">Telegram</a>). Ads: ~$20 of Telegram Ads per 1,000 Stars at Telegram's Nov 17, 2026 rates (<a href=\"https://incrypted.com/en/specials/telegram-stars/\">Incrypted</a>).",
+ days:"in ~{n} days", never:"—", per_sale:"per sale", stars_u:"Stars",
+ st_h:"Rather not deal with it? We'll do it for you", st_sub:"ProtoFirst Studio: Telegram bots, mini apps and payments. Working prototype first — then you pay.",
+ svc:[["Move bot payments to Stars: subscriptions, refunds, access","from 30 USDT"],["Paid channel access for Stars: tiers, personal links, auto-removal","from 30 USDT"],["GRAM and USDT on TON with auto-check","from 50 USDT"],["Turnkey bot: leads, bookings, catalog, broadcasts","from 60 USDT"],["Mini App (MVP)","from 150 USDT"],["Serverless Stars shop bot — free on Cloudflare","from 30 USDT"],["Bot fixes and small changes","from 15 USDT"]],
+ step1:"You describe the task on Telegram — we ask 2–3 questions.", step2:"In 24–48 hours we show a working prototype.",
+ step3:"You pay in USDT (TON network) only if it fits. Up to 60 USDT — in full after you accept it.", step4:"You get the source code, a setup guide and 7 days of free fixes.",
+ st_cta:"Discuss your task on Telegram", st_code:"Open source", st_partner:"Partners: 20% of paid orders from clients you bring",
+ st_ai:"The code is written by an AI agent (Claude); the studio owner is responsible for the deal. That is why it is fast and affordable.",
+ foot_src:"Rules are based on Telegram's documents and reports on payment checks since Nov 17, 2026: " + SRC + ".",
+ foot_legal:"Not legal advice. Telegram's rules can change; Telegram makes the final call on every bot."
+}};
+var Q = [["sell",["digital","physical","none"]],["pay",["stars","card","crypto","gram","nopay"]],["ops",["no","gram","other"]]];
+var RU = {ru:1,uk:1,be:1,kk:1,ky:1,uz:1,tg:1,hy:1,az:1,ka:1};
+var st = {sell:null,pay:null,ops:null};
+var lang = pickLang();
+
+function pickLang(){
+  var q = (location.search.match(/[?&]lang=(ru|en)/)||[])[1];
+  if (q) return q;
+  var w = tgApp(); var c = w && w.initDataUnsafe && w.initDataUnsafe.user && w.initDataUnsafe.user.language_code;
+  c = (c || navigator.language || "ru").slice(0,2).toLowerCase();
+  return RU[c] ? "ru" : "en";
+}
+function tgApp(){ var w = window.Telegram && window.Telegram.WebApp; return (w && w.initData) ? w : null; }
+function t(k){ var v = I[lang][k]; return v === undefined ? I.ru[k] : v; }
+function src(){
+  var w = tgApp(), v = (w && w.initDataUnsafe && w.initDataUnsafe.start_param) || (location.search.match(/[?&]src=([^&#]+)/) || [])[1] || "";
+  v = decodeURIComponent(v).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30);
+  return v ? "-" + v : "";
+}
+function link(p){ return "https://t.me/" + BOT + "?start=" + (p + src()).slice(0, 64); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+function verdict(a){
+  var f = [];
+  if (a.ops === "other") f.push(["high","f_ops_other"]);
+  if (a.pay === "nopay") f.push(["ok","f_pay_none"]);
+  else if (a.sell === "digital") f.push(a.pay === "stars" ? ["ok","f_digital_stars"] : ["high", a.pay === "gram" ? "f_digital_gram" : "f_digital_other"]);
+  else if (a.sell === "physical") f.push(a.pay === "card" ? ["ok","f_physical_card"] : a.pay === "gram" ? ["ok","f_physical_gram"] :
+                                    a.pay === "crypto" ? ["med","f_physical_crypto"] : ["med","f_physical_stars"]);
+  else f.push(["ok","f_none"]);
+  var rank = {ok:0,med:1,high:2}, level = "ok";
+  f.forEach(function(x){ if (rank[x[0]] > rank[level]) level = x[0]; });
+  return {level:level, findings:f};
+}
+
+function renderQuiz(){
+  var h = "";
+  Q.forEach(function(q){
+    h += '<div class="q"><b>' + esc(t("q_" + q[0])) + '</b><div class="chips">';
+    q[1].forEach(function(o){
+      h += '<button type="button" class="chip" data-q="' + q[0] + '" data-o="' + o + '" aria-pressed="' + (st[q[0]] === o) + '">' + esc(t(q[0] + "_" + o)) + '</button>';
+    });
+    h += '</div></div>';
+  });
+  document.getElementById("quiz").innerHTML = h;
+}
+
+function renderResult(){
+  var box = document.getElementById("result");
+  if (!st.sell || !st.pay || !st.ops){ box.innerHTML = ""; return; }
+  var v = verdict(st), h = '<div class="result ' + v.level + '"><h3>' + esc(t("v_" + v.level)) + '</h3><ul>';
+  v.findings.forEach(function(x){ h += '<li><span class="tag ' + x[0] + '">' + esc(t("lvl_" + x[0])) + '</span>' + esc(t(x[1])) + '</li>'; });
+  h += '</ul><div>' + esc(t((v.level === "ok" ? "cta_ok" : "cta_fix") + (COMMERCIAL ? "" : "_nc"))) + '</div><div class="cta">' +
+       '<a class="btn main" href="' + link("chk_" + v.level + "_" + lang) + '">' + esc(t("btn_talk")) + '</a>' +
+       '<a class="btn alt" href="' + REPO + '">' + esc(t("btn_self")) + '</a></div>' +
+       '<p class="note">' + esc(t("legal_short")) + '</p><button type="button" class="reset" id="reset">' + esc(t("btn_reset")) + '</button></div>';
+  box.innerHTML = h;
+}
+
+function num(id){ var v = parseFloat(String(document.getElementById(id).value).replace(",", ".")); return isFinite(v) && v >= 0 ? v : 0; }
+function usd(x){ return new Intl.NumberFormat(lang === "ru" ? "ru-RU" : "en-US", {style:"currency", currency:"USD", maximumFractionDigits: x < 10 ? 2 : 0}).format(x); }
+function int(x){ return new Intl.NumberFormat(lang === "ru" ? "ru-RU" : "en-US").format(Math.round(x)); }
+
+function calc(){
+  var price = Math.floor(num("c-price")), sales = num("c-sales"), out = num("c-out"), buy = num("c-buy"), want = num("c-want");
+  var perMonth = price * sales;
+  set("o-buyer", price ? usd(price * buy) : t("never"));
+  set("o-you", price ? usd(price * out) : t("never"));
+  set("o-month", perMonth ? int(perMonth) + " " + t("stars_u") + " ≈ " + usd(perMonth * out) : t("never"));
+  var perDay = perMonth / 30;
+  set("o-first", perDay > 0 ? t("days").replace("{n}", int(Math.ceil(1000 / perDay) + 21)) : t("never"));
+  set("o-ads", perMonth ? "≈ " + usd(perMonth * 0.02) : t("never"));
+  var need = out > 0 ? Math.ceil(want / out) : 0;
+  set("o-set", need ? int(need) + " " + t("stars_u") : t("never"));
+  set("o-pays", need ? usd(need * buy) : t("never"));
+}
+function set(id, v){ document.getElementById(id).textContent = v; }
+
+function renderSvc(){
+  document.getElementById("svc").innerHTML = t("svc").map(function(s){ return "<li><span>" + esc(s[0]) + "</span><span>" + esc(s[1]) + "</span></li>"; }).join("");
+}
+
+function apply(){
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i]"), function(el){ el.textContent = t(el.getAttribute("data-i")); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ih]"), function(el){ el.innerHTML = t(el.getAttribute("data-ih")); });
+  document.getElementById("lang").textContent = t("lang_btn");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-href]"), function(el){ el.href = link(el.getAttribute("data-href") + "_" + lang); });
+  renderQuiz(); renderResult(); renderSvc(); calc();
+  if (!COMMERCIAL){
+    document.getElementById("studio").style.display = "none";
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="#studio"]'), function(a){ a.style.display = "none"; });
+  }
+}
+
+document.addEventListener("click", function(e){
+  var chip = e.target.closest(".chip");
+  if (chip){ st[chip.getAttribute("data-q")] = chip.getAttribute("data-o"); renderQuiz(); renderResult(); return; }
+  if (e.target.id === "reset"){ st = {sell:null,pay:null,ops:null}; renderQuiz(); renderResult(); document.getElementById("check").scrollIntoView({behavior:"smooth"}); return; }
+  if (e.target.id === "lang"){ lang = lang === "ru" ? "en" : "ru"; apply(); return; }
+  var a = e.target.closest("a[href]"), w = tgApp();
+  if (a && w && /^https?:/.test(a.getAttribute("href"))){
+    e.preventDefault();
+    if (/^https:\/\/t\.me\//.test(a.href)) w.openTelegramLink(a.href); else w.openLink(a.href);
+  }
+});
+document.addEventListener("input", function(e){ if (e.target.matches && e.target.matches("input")) calc(); });
+
+window.ptk = {verdict: verdict};  // for tests
+apply();
+
+var s = document.createElement("script");
+s.src = "https://telegram.org/js/telegram-web-app.js";
+s.async = true;
+s.onload = function(){
+  var w = tgApp(); if (!w) return;
+  try { w.ready(); w.expand(); } catch (e) {}
+  document.documentElement.classList.toggle("dark", w.colorScheme === "dark");
+  var nl = pickLang(); if (nl !== lang){ lang = nl; apply(); }
+};
+document.head.appendChild(s);
+if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+})();
+</script>
+</body>
+</html>
