@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Счёт ProtoFirst Studio</title>
+<style>
+  :root { --bg: #f6f7f9; --card: #ffffff; --text: #16181d; --muted: #5b6270; --line: #e2e5ea; --accent: #2f6bff; --warn: #9a5b00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111317; --card: #1a1d23; --text: #eceef2; --muted: #a2a9b6; --line: #2c3139; --accent: #6b97ff; --warn: #e0a54a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 32px 16px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .row { border-top: 1px solid var(--line); padding: 12px 0; }
+  .row:first-of-type { border-top: 0; }
+  .label { font-size: 13px; color: var(--muted); }
+  .value { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .value code { font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+  button.copy { flex: none; border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+  a.pay { display: block; text-align: center; margin: 20px 0 8px; padding: 14px; border-radius: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+  .note { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+  .warn { color: var(--warn); }
+  .lang { text-align: right; font-size: 14px; margin-bottom: 8px; }
+  .lang a { color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="lang"><a id="switch" href="#"></a></div>
+  <div class="card" id="invoice" hidden>
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="row">
+      <div class="label" id="l_addr"></div>
+      <div class="value"><code id="v_addr"></code><button class="copy" data-copy="v_addr"></button></div>
+    </div>
+    <div class="row">
+      <div class="label" id="l_amount"></div>
+      <div class="value"><code id="v_amount"></code><button class="copy" data-copy="v_amount"></button></div>
+    </div>
+    <div class="row">
+      <div class="label" id="l_comment"></div>
+      <div class="value"><code id="v_comment"></code><button class="copy" data-copy="v_comment"></button></div>
+    </div>
+    <a class="pay" id="pay" href="#" rel="noopener"></a>
+    <p class="note warn" id="n_only"></p>
+    <p class="note" id="n_match"></p>
+    <p class="note" id="n_help"></p>
+  </div>
+  <div class="card" id="error" hidden>
+    <h1 id="e_title"></h1>
+    <p class="lead" id="e_text"></p>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var ADDR = "UQDdlX7yXE3tw83MnXuBhkNmf5XP-B9GNTjjH2LoZIrv9elg";
+  var USDT = "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs";
+  var BOT = "https://t.me/ProtoFirstStudioBot";
+  var T = {
+    ru: {
+      doc: "Счёт ProtoFirst Studio", sw: "English", title: "Счёт {o}",
+      lead: "Оплата услуги разработки ProtoFirst Studio: ровно {a} USDT в сети TON.",
+      addr: "Адрес", amount: "Сумма, USDT", comment: "Комментарий к переводу",
+      copy: "Копировать", copied: "Скопировано", pay: "Оплатить в Tonkeeper",
+      only: "Отправляйте только USDT в сети TON. Другие монеты и сети на этот адрес не дойдут.",
+      match: "Укажите точную сумму и комментарий {o} — так бот найдёт оплату автоматически и подтвердит её в чате в течение 30 минут (с 9:00 до 23:00 по Берлину).",
+      help: "Вопросы по счёту — в боте ",
+      e_title: "Счёт не открылся",
+      e_text: "Ссылка на счёт неполная или повреждена. Откройте счёт заново из бота "
+    },
+    en: {
+      doc: "ProtoFirst Studio invoice", sw: "Русский", title: "Invoice {o}",
+      lead: "Payment for development services by ProtoFirst Studio: exactly {a} USDT on the TON network.",
+      addr: "Address", amount: "Amount, USDT", comment: "Transfer comment",
+      copy: "Copy", copied: "Copied", pay: "Pay in Tonkeeper",
+      only: "Send only USDT on the TON network. Other coins and networks will not arrive at this address.",
+      match: "Use the exact amount and the comment {o} so the bot matches the payment automatically and confirms it in the chat within 30 minutes (9:00–23:00 Berlin time).",
+      help: "Questions about the invoice: ",
+      e_title: "Invoice could not be opened",
+      e_text: "The invoice link is incomplete or damaged. Open the invoice again from "
+    }
+  };
+
+  function params() {
+    var out = {};
+    location.hash.replace(/^#/, "").split("&").forEach(function (kv) {
+      var i = kv.indexOf("=");
+      if (i > 0) {
+        try { out[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* ignore bad escapes */ }
+      }
+    });
+    return out;
+  }
+  function units(a) {
+    var parts = a.split(".");
+    return String(parseInt(parts[0], 10) * 1000000 + parseInt(parts[1], 10) * 10000);
+  }
+  function fill(s, p) { return s.replace(/\{o\}/g, p.o || "").replace(/\{a\}/g, p.a || ""); }
+  function setText(id, s) { document.getElementById(id).textContent = s; }
+  function botLink(parent, before) {
+    var el = document.getElementById(parent);
+    el.textContent = before;
+    var a = document.createElement("a");
+    a.href = BOT; a.textContent = "@ProtoFirstStudioBot"; a.rel = "noopener";
+    el.appendChild(a);
+    el.appendChild(document.createTextNode("."));
+  }
+
+  function render() {
+    var p = params();
+    var lang = p.l === "en" || p.l === "ru" ? p.l : ((navigator.language || "").slice(0, 2) === "ru" ? "ru" : "en");
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.doc;
+    var other = lang === "ru" ? "en" : "ru";
+    var sw = document.getElementById("switch");
+    sw.textContent = t.sw;
+    sw.href = "#" + ["o=" + encodeURIComponent(p.o || ""), "a=" + encodeURIComponent(p.a || ""), "l=" + other].join("&");
+
+    var ok = /^PF-\d{4,6}$/.test(p.o || "") && /^\d{1,6}\.\d{2}$/.test(p.a || "") && parseFloat(p.a) > 0;
+    document.getElementById("invoice").hidden = !ok;
+    document.getElementById("error").hidden = ok;
+    if (!ok) {
+      setText("e_title", t.e_title);
+      botLink("e_text", t.e_text);
+      return;
+    }
+    setText("title", fill(t.title, p));
+    setText("lead", fill(t.lead, p));
+    setText("l_addr", t.addr);
+    setText("l_amount", t.amount);
+    setText("l_comment", t.comment);
+    setText("v_addr", ADDR);
+    setText("v_amount", p.a);
+    setText("v_comment", p.o);
+    Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (b) { b.textContent = t.copy; });
+    var pay = document.getElementById("pay");
+    pay.textContent = t.pay;
+    pay.href = "https://app.tonkeeper.com/transfer/" + ADDR + "?jetton=" + USDT +
+      "&amount=" + units(p.a) + "&text=" + encodeURIComponent(p.o);
+    setText("n_only", t.only);
+    setText("n_match", fill(t.match, p));
+    botLink("n_help", t.help);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button.copy");
+    if (!b) return;
+    var text = document.getElementById(b.getAttribute("data-copy")).textContent;
+    var lang = document.documentElement.lang === "en" ? "en" : "ru";
+    function done() {
+      b.textContent = T[lang].copied;
+      setTimeout(function () { b.textContent = T[lang].copy; }, 1500);
+    }
+    try {
+      navigator.clipboard.writeText(text).then(done, function () {});
+    } catch (e) {
+      var r = document.createRange();
+      r.selectNodeContents(document.getElementById(b.getAttribute("data-copy")));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+  });
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
+</body>
+</html>
