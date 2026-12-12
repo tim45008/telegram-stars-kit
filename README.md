@@ -13,7 +13,7 @@
 
 Все модули покрыты тестами, которые запускаются без сети: `python stars_kit/test_kit.py`, `python paywall_kit/test_paywall.py`, `python ton_pay/test_ton_pay.py`, `node --experimental-sqlite stars_worker/test_stars_worker.mjs`.
 
-**Нужно сделать под ключ?** ProtoFirst Studio переведёт оплату вашего бота на Stars за 24 часа или подключит приём GRAM/USDT. Сначала покажем, что всё работает, оплата — после проверки: [@ProtoFirstStudioBot](https://t.me/ProtoFirstStudioBot?start=gh). Партнёрам — 20% с оплаченных заказов приведённых клиентов: [/partner](https://t.me/ProtoFirstStudioBot?start=partner).
+**Нужно сделать под ключ?** ProtoFirst Studio переведёт оплату вашего бота на Stars за 24 часа или настроит криптооперации в GRAM. Сначала покажем, что всё работает, оплата — после проверки: [@ProtoFirstStudioBot](https://t.me/ProtoFirstStudioBot?start=gh). Партнёрам — 20% с оплаченных заказов приведённых клиентов: [/partner](https://t.me/ProtoFirstStudioBot?start=partner).
 
 ---
 
